@@ -31,12 +31,12 @@ export function safeFileName(name: string): string {
 export function registerDocumentTools(server: McpServer, client: CwManageClient) {
   server.tool(
     "cw_upload_document",
-    "Upload a file (document/attachment) to a ConnectWise Manage record: a service ticket, a company, or an activity. Creates one new document; never changes or deletes existing ones. Content is passed as base64 (max 5 MB decoded). recordType 'Activity' is UNVERIFIED against the CW API: if it is rejected, report the error.",
+    "Upload a file (document/attachment) to a ConnectWise Manage record: a service ticket, a company, or an activity. Creates one new document; never changes or deletes existing ones. Content is passed as base64 (max 5 MB decoded). recordType 'Activity' confirmed working 2026-11-13.",
     {
       recordType: z
-        .enum(["Ticket", "Company", "Activity"])
-        .describe("Record type the document attaches to. 'Activity' is unverified."),
-      recordId: z.number().describe("ID of the ticket, company or activity"),
+        .enum(["Ticket", "Company", "Activity", "ProjectTicket"])
+        .describe("Record type the document attaches to. 'ProjectTicket' is UNVERIFIED (added 2026-12-02): if Manage rejects it, the error is returned."),
+      recordId: z.number().describe("ID of the ticket, project ticket, company or activity"),
       title: z.string().min(1).describe("Document title"),
       fileName: z.string().min(1).describe("File name including extension (e.g. 'report.pdf')"),
       contentBase64: z.string().describe("File content, base64-encoded"),

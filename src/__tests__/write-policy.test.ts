@@ -256,7 +256,24 @@ describe("loading the policy file", () => {
       expect("customerUpdatedFlag" in note.require).toBe(false);
       expect(note.denyTrue).toContain("customerUpdatedFlag");
       // Only these write tools are listed; everything else is refused.
-      expect(Object.keys(p.tools).sort()).toEqual(["cw_add_ticket_note", "cw_create_ticket", "cw_update_ticket"]);
+      // The site file also lists the project ticket note, upload and project ticket
+      // create tools (added 2026-12-02); the example file stays at the original three.
+      const listed =
+        name === "write-policy.json"
+          ? [
+              "cw_add_project_ticket_note",
+              "cw_add_ticket_note",
+              "cw_create_project",
+              "cw_create_project_ticket",
+              "cw_create_ticket",
+              "cw_update_project",
+              "cw_update_project_ticket",
+              "cw_update_project_ticket_configurations",
+              "cw_update_ticket",
+              "cw_upload_document",
+            ]
+          : ["cw_add_ticket_note", "cw_create_ticket", "cw_update_ticket"];
+      expect(Object.keys(p.tools).sort()).toEqual(listed);
     }
     const site = loadWritePolicyFile(fileURLToPath(new URL("../../deploy/write-policy/write-policy.json", import.meta.url)));
     expect(site.tools.cw_create_ticket!.allowValues.boardId).toEqual([40]);

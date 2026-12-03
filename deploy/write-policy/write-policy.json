@@ -26,6 +26,38 @@
         "boardId": [40],
         "statusId": [674]
       }
+    },
+    "cw_add_project_ticket_note": {
+      "require": { "internalAnalysisFlag": true },
+      "denyTrue": ["detailDescriptionFlag", "resolutionFlag"]
+    },
+    "cw_upload_document": {
+      "allowValues": {
+        "recordType": ["Ticket", "ProjectTicket", "Company", "Activity"]
+      }
+    },
+    "cw_create_project_ticket": {
+      "requireArgs": ["boardId", "statusId"],
+      "allowValues": {
+        "boardId": [20],
+        "statusId": [1107]
+      }
+    },
+    "cw_update_project_ticket": {
+      "patch": {
+        "allowPaths": ["priority/id", "type/id", "subType/id", "item/id"]
+      }
+    },
+    "cw_update_project": {
+      "patch": {
+        "allowPaths": ["name", "description", "manager/id", "estimatedStart", "estimatedEnd"]
+      }
+    },
+    "cw_update_project_ticket_configurations": {},
+    "cw_create_project": {
+      "allowValues": {
+        "boardId": [20, 62, 65]
+      }
     }
   }
 }

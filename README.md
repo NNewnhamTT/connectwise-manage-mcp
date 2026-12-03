@@ -205,6 +205,19 @@ needed.
 - `cw_get_project_ticket_notes` — Get all notes on a project ticket (including child ticket notes)
 - `cw_add_project_ticket_note` — Add a note to a project ticket (discussion, internal, or resolution). Email flags are not sent. Optional `memberId` sets the author (`member.id`).
 
+Added 2026-12-02 to mirror the service ticket tools. **UNVERIFIED against a live Manage instance** (request shape unit-tested with a stubbed `fetch` only):
+- `cw_update_project` — Update a project (JSON Patch on `PATCH /project/projects/{id}`)
+- `cw_create_project_ticket` — Create a project ticket (`POST /project/tickets`; `projectId` required)
+- `cw_update_project_ticket` — Update a project ticket (JSON Patch on `PATCH /project/tickets/{id}`)
+- `cw_get_project_ticket_count` — Count project tickets that match conditions (optional `projectId`)
+- `cw_get_project_ticket_notes_count` — Count notes on a project ticket (`allNotes/count`, falls back to `notes/count`)
+- `cw_get_project_ticket_documents` / `cw_get_project_ticket_documents_count` — List or count document metadata via `/system/documents` filtered by `recordType='ProjectTicket'`
+- `cw_get_project_ticket_configurations` / `cw_get_project_ticket_configurations_count` — List or count linked configurations
+- `cw_update_project_ticket_configurations` — Add/remove configuration associations in an ordered batch
+- `cw_upload_document` also accepts `recordType: "ProjectTicket"` (UNVERIFIED)
+
+The deployed write policy is default-deny: the new write tools (`cw_update_project`, `cw_create_project_ticket`, `cw_update_project_ticket`, `cw_update_project_ticket_configurations`) stay blocked until they are added to the write policy file.
+
 ### Time Entries
 - `cw_search_time_entries` — Search time entries
 - `cw_get_time_entry` — Get a time entry by ID
@@ -274,7 +287,7 @@ needed.
 - `cw_search_sales_stages` — List sales pipeline stages
 
 ### Documents
-- `cw_upload_document` — Upload a file (base64, max 5 MB) to a ticket, company or activity (`POST /system/documents`; form fields per CW Swagger, `Activity` record type unverified)
+- `cw_upload_document` — Upload a file (base64, max 5 MB) to a ticket, company or activity (`POST /system/documents`; form fields per CW Swagger, live-tested on company and activity)
 
 ### Catalog (Products)
 - `cw_search_catalog_items` — Search product catalog items
