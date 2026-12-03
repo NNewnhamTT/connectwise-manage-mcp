@@ -20,6 +20,7 @@ import { getConfig, CwManageClient, type CwManageConfig } from "./api-client.js"
 import { registerCardResources } from "./resources.js";
 import { loadPiiConfig, createPiiContext, withPii } from "./pii/index.js";
 import { loadGuardConfig, withGuard } from "./guard/wrap-guard.js";
+import { withToolAnnotations } from "./tool-annotations.js";
 import { loadCredentialSource } from "./guard/credentials.js";
 import { ANONYMOUS, type Identity } from "./guard/identity.js";
 import { registerTicketTools } from "./tools/tickets.js";
@@ -124,6 +125,10 @@ export function createMcpServer(
       },
     }
   );
+
+  // Title and read/write hints on every tool (see tool-annotations.ts). Applied
+  // first so it is the outermost wrapper, ahead of withGuard and withPii.
+  withToolAnnotations(server);
 
   // Throws on a bad PII_* setting, so a misconfigured server fails closed
   // instead of serving unmasked data.
