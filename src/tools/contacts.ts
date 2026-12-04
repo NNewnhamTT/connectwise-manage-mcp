@@ -15,7 +15,7 @@ import {
   type ContactTypeRecord,
 } from "./contact-type-update.js";
 
-// Same rule as cw_update_agreement_addition: z.unknown() accepts a missing
+// Same rule as the former agreement addition patch tool: z.unknown() accepts a missing
 // key (Zod treats it as undefined), so add/replace must explicitly require
 // a value. RFC 6902 forbids a patch that omits it. Remove may omit value.
 const requiredPatchValue = z.unknown().refine((value) => value !== undefined, {

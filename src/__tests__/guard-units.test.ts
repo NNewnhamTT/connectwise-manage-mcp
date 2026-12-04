@@ -55,7 +55,6 @@ describe("policy", () => {
     expect(classifyTool("cw_test_connection")).toBe("read");
     expect(classifyTool("cw_delete_time_entry")).toBe("destructive");
     expect(classifyTool("cw_update_ticket")).toBe("write");
-    expect(classifyTool("cw_close_adjustment")).toBe("write");
     expect(classifyTool("cw_some_new_upstream_tool")).toBe("write");
     // A name that only contains a read verb later on is not read.
     expect(classifyTool("cw_update_get_thing")).toBe("write");
@@ -101,7 +100,6 @@ describe("policy", () => {
         "cw_update_company",
         "cw_create_opportunity",
         "cw_update_opportunity",
-        "cw_update_invoice",
       ]),
     );
     expect(byClass("read").every((n) => /^cw_(get|search|list)_|^cw_test_connection$/.test(n))).toBe(true);
