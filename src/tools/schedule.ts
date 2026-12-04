@@ -24,7 +24,7 @@ const SCHEDULE_ADDITIVE_WRITE = { readOnlyHint: false, destructiveHint: false };
 /** Updating a booking overwrites fields on an existing entry. */
 const SCHEDULE_WRITE = { readOnlyHint: false, destructiveHint: true };
 
-// Same rule as cw_update_agreement_addition and cw_update_contact: z.unknown()
+// Same rule as cw_update_contact: z.unknown()
 // accepts a missing key, so add/replace must explicitly require a value.
 // RFC 6902 forbids a patch that omits it. Remove may omit value.
 const requiredScheduleValue = z.unknown().refine((value) => value !== undefined, {

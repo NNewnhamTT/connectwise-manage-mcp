@@ -109,10 +109,6 @@ describe("tool annotations", () => {
     expect(byName.cw_add_ticket_note).toMatchObject({ readOnlyHint: false, destructiveHint: false });
     expect(byName.cw_upload_document).toMatchObject({ readOnlyHint: false, destructiveHint: false });
     expect(byName.cw_update_ticket).toMatchObject({ readOnlyHint: false, destructiveHint: true });
-    // dryRun does not make a write tool read-only.
-    expect(byName.cw_update_agreement_addition).toMatchObject({ readOnlyHint: false, destructiveHint: true });
-    expect(byName.cw_update_invoice).toMatchObject({ readOnlyHint: false, destructiveHint: true });
     expect(byName.cw_delete_time_entry).toMatchObject({ readOnlyHint: false, destructiveHint: true });
-    expect(byName.cw_close_adjustment).toMatchObject({ readOnlyHint: false, destructiveHint: true });
   });
 });

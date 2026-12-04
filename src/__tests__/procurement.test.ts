@@ -84,31 +84,12 @@ describe("procurement tool registration", () => {
   it("registers every inventory tool", () => {
     const { tools } = setup();
     expect([...tools.keys()].sort()).toEqual([
-      "cw_add_adjustment_detail",
-      "cw_close_adjustment",
-      "cw_create_adjustment",
       "cw_get_adjustment",
       "cw_get_inventory_on_hand",
       "cw_list_adjustment_types",
       "cw_list_warehouse_bins",
       "cw_list_warehouses",
     ]);
-  });
-
-  it("warns on cw_close_adjustment that the post is not reversible", () => {
-    const { tools } = setup();
-    const description = tools.get("cw_close_adjustment")!.description;
-    expect(description).toMatch(/not reversible/i);
-    expect(description).toMatch(/counter/i);
-  });
-
-  it("tells the caller an open adjustment stays open until the ConnectWise UI deletes it", () => {
-    const { tools } = setup();
-    const description = tools.get("cw_create_adjustment")!.description;
-    expect(description).toMatch(/ConnectWise UI/);
-    expect(description).toMatch(/no delete tool/);
-    expect(description).toMatch(/intends to post stock/);
-    expect(description).not.toMatch(/safe to leave/i);
   });
 });
 
@@ -475,147 +456,6 @@ describe("cw_list_adjustment_types", () => {
   });
 });
 
-describe("cw_create_adjustment", () => {
-  it("posts the header with a type reference and returns the id", async () => {
-    const { client, call } = setup();
-    client.postResponse = { id: 77, identifier: "STOCKTAKE-2026", closedFlag: false };
-
-    const result = await call("cw_create_adjustment", {
-      identifier: "STOCKTAKE-2026",
-      typeId: 4,
-      reason: "Zero out stale on-hand",
-      notes: "Agreed with Nathan on 22 September 2026.",
-    });
-
-    expect(client.calls[0]).toMatchObject({
-      method: "POST",
-      path: "/procurement/adjustments",
-      body: {
-        identifier: "STOCKTAKE-2026",
-        type: { id: 4 },
-        reason: "Zero out stale on-hand",
-        notes: "Agreed with Nathan on 22 September 2026.",
-      },
-    });
-    expect(result.id).toBe(77);
-  });
-
-  it("omits reason and notes when not supplied", async () => {
-    const { client, call } = setup();
-
-    await call("cw_create_adjustment", { identifier: "ADJ-1", typeId: 4 });
-
-    expect(client.calls[0].body).toEqual({ identifier: "ADJ-1", type: { id: 4 } });
-  });
-});
-
-describe("cw_add_adjustment_detail", () => {
-  it("posts a signed negative quantity with both warehouse and bin", async () => {
-    const { client, call } = setup();
-
-    await call("cw_add_adjustment_detail", {
-      adjustmentId: 77,
-      catalogItemId: 500,
-      warehouseId: 1,
-      warehouseBinId: 10,
-      quantityAdjusted: -7,
-    });
-
-    expect(client.calls[0]).toMatchObject({
-      method: "POST",
-      path: "/procurement/adjustments/77/details",
-      body: {
-        catalogItem: { id: 500 },
-        warehouse: { id: 1 },
-        warehouseBin: { id: 10 },
-        quantityAdjusted: -7,
-      },
-    });
-  });
-
-  it("leaves unitCost off the body when omitted, so ConnectWise applies its own", async () => {
-    const { client, call } = setup();
-
-    await call("cw_add_adjustment_detail", {
-      adjustmentId: 77,
-      catalogItemId: 500,
-      warehouseId: 1,
-      warehouseBinId: 10,
-      quantityAdjusted: -7,
-    });
-
-    expect(client.calls[0].body).not.toHaveProperty("unitCost");
-  });
-
-  it("passes unitCost and description when given", async () => {
-    const { client, call } = setup();
-
-    await call("cw_add_adjustment_detail", {
-      adjustmentId: 77,
-      catalogItemId: 500,
-      warehouseId: 1,
-      warehouseBinId: 10,
-      quantityAdjusted: -7,
-      unitCost: 100.5,
-      description: "Stale stock write-off",
-    });
-
-    expect(client.calls[0].body).toMatchObject({
-      unitCost: 100.5,
-      description: "Stale stock write-off",
-    });
-  });
-
-  it("joins serial numbers into the single serialNumber field", async () => {
-    const { client, call } = setup();
-
-    await call("cw_add_adjustment_detail", {
-      adjustmentId: 77,
-      catalogItemId: 502,
-      warehouseId: 1,
-      warehouseBinId: 11,
-      quantityAdjusted: -2,
-      serialNumbers: ["SN-001", "SN-002"],
-    });
-
-    expect(client.calls[0].body).toMatchObject({ serialNumber: "SN-001,SN-002" });
-  });
-
-  it("rejects a serial number list over the 1000 character field limit", async () => {
-    const { client, call } = setup();
-    const serials = Array.from({ length: 100 }, (_, i) => `SERIAL-NUMBER-${i}-PADDING`);
-
-    await expect(
-      call("cw_add_adjustment_detail", {
-        adjustmentId: 77,
-        catalogItemId: 502,
-        warehouseId: 1,
-        warehouseBinId: 11,
-        quantityAdjusted: -100,
-        serialNumbers: serials,
-      }),
-    ).rejects.toThrow(/1000 character limit/);
-
-    // Nothing was sent.
-    expect(client.calls).toHaveLength(0);
-  });
-
-  it("omits serialNumber for an empty array", async () => {
-    const { client, call } = setup();
-
-    await call("cw_add_adjustment_detail", {
-      adjustmentId: 77,
-      catalogItemId: 500,
-      warehouseId: 1,
-      warehouseBinId: 10,
-      quantityAdjusted: -7,
-      serialNumbers: [],
-    });
-
-    expect(client.calls[0].body).not.toHaveProperty("serialNumber");
-  });
-});
-
 describe("cw_get_adjustment", () => {
   it("returns the header with every detail line", async () => {
     const { client, call } = setup();
@@ -656,40 +496,4 @@ describe("cw_get_adjustment", () => {
     expect(result.detailCount).toBe(1001);
   });
 });
-
-describe("cw_close_adjustment", () => {
-  it("patches closedFlag to true when the adjustment is open and has lines", async () => {
-    const { client, call } = setup();
-    client.getResponder = (path) => {
-      if (path === "/procurement/adjustments/77") return { id: 77, closedFlag: false };
-      if (path === "/procurement/adjustments/77/details") return [{ id: 1, quantityAdjusted: -7 }];
-      return [];
-    };
-
-    await call("cw_close_adjustment", { id: 77 });
-
-    expect(client.calls.at(-1)).toEqual({
-      method: "PATCH",
-      path: "/procurement/adjustments/77",
-      body: [{ op: "replace", path: "closedFlag", value: true }],
-    });
-  });
-
-  it("rejects an adjustment that is already closed and does not patch", async () => {
-    const { client, call } = setup();
-    client.getResponder = (path) =>
-      path === "/procurement/adjustments/77" ? { id: 77, closedFlag: true } : [];
-
-    await expect(call("cw_close_adjustment", { id: 77 })).rejects.toThrow(/already closed/);
-    expect(client.calls.some((recorded) => recorded.method === "PATCH")).toBe(false);
-  });
-
-  it("rejects an adjustment with no detail lines and does not patch", async () => {
-    const { client, call } = setup();
-    client.getResponder = (path) =>
-      path === "/procurement/adjustments/77" ? { id: 77, closedFlag: false } : [];
-
-    await expect(call("cw_close_adjustment", { id: 77 })).rejects.toThrow(/no detail lines/);
-    expect(client.calls.some((recorded) => recorded.method === "PATCH")).toBe(false);
-  });
-});
+

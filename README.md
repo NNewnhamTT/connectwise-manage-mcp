@@ -255,15 +255,12 @@ The deployed write policy is default-deny: the new write tools (`cw_update_proje
 - `cw_search_agreements` — Search agreements
 - `cw_get_agreement` — Get an agreement by ID
 - `cw_get_agreement_additions` — Get additions (line items) on an agreement
-- `cw_update_agreement_addition` — Update an addition with JSON Patch (quantity, effectiveDate, cancelledDate, billCustomer, etc.); supports a `dryRun` preview that makes no write
-- `cw_create_agreement_addition` — Create a new addition on an agreement
 - `cw_search_agreement_recaps` — Search agreement billing recaps (used, remaining, overrun, next invoice)
 - `cw_get_agreement_recap` — Get the billing recap for one agreement
 
 ### Invoices
 - `cw_search_invoices` — Search invoices (CW `conditions`, `orderBy` e.g. `id desc`)
 - `cw_get_invoice` — Get an invoice by ID
-- `cw_update_invoice` — Update one invoice with JSON Patch (`PATCH /finance/invoices/{id}`); returns the updated invoice in the same shape as `cw_get_invoice`. Allowed paths (leading slash optional): `status/id` or `status` (`{ id }`), `attention`, `dueDate`, `date`, `reference`, `customerPO`, `internalNotes`, `billToCompany` and `billingSite` (each as `{ id }` or via `/id`; `billToSite` is accepted as an alias for Manage's `billingSite`). Manage invoices have no `billToContact` field — use `attention` for the contact name. Custom and payment fields are rejected before Manage is called. `dryRun: true` GETs the invoice, applies the patch in memory, and returns `{ dryRun: true, saved: false, preview }` with no write. No batch mode — loop over ids (concurrency 3–5) and report per invoice. Resolve billing status names to ids first; never guess an id. Manage 400/401/403/404/409 errors pass through; 429 is retried once, and 5xx is retried once only when every operation is replace (a PATCH that includes add or remove retries only on 429). Requires the API member's role to have **Finance › Invoices: Edit**.
 
 ### Procurement
 - `cw_search_purchase_orders` — Search purchase orders
@@ -292,22 +289,17 @@ The deployed write policy is default-deny: the new write tools (`cw_update_proje
 ### Catalog (Products)
 - `cw_search_catalog_items` — Search product catalog items
 - `cw_get_catalog_item` — Get a catalog item by ID
-- `cw_create_catalog_item` — Create a new catalog item
-- `cw_update_catalog_item` — Update a catalog item (JSON Patch)
 - `cw_list_catalog_categories` — List catalog categories
 - `cw_list_catalog_subcategories` — List catalog subcategories
 - `cw_list_manufacturers` — List manufacturers
 
 ### Procurement Inventory
-Warehouse stock and Inventory Adjustments. An adjustment is the only supported way to change on-hand quantities through the API: create the header, add the lines, then close it to post.
+Warehouse stock and Inventory Adjustments. This server is read-only for inventory: it can list warehouses, bins and adjustment types, report on-hand stock, and read an adjustment, but it cannot create, edit or post adjustments.
 - `cw_list_warehouses` — List inventory warehouses
 - `cw_list_warehouse_bins` — List warehouse bins, optionally for one warehouse
 - `cw_get_inventory_on_hand` — Report every item with non-zero on-hand per bin, negatives included, with unit cost and extended value
 - `cw_list_adjustment_types` — List inventory adjustment types
-- `cw_create_adjustment` — Create an adjustment header (moves no stock)
-- `cw_add_adjustment_detail` — Add one signed adjustment line, with serial numbers for serialised items
 - `cw_get_adjustment` — Get an adjustment header with all of its detail lines
-- `cw_close_adjustment` — Post the adjustment. **Not reversible except by a counter-adjustment**
 
 Two limits of the ConnectWise API are worth knowing before using these. There is no `summary` field on an adjustment: the free-text fields are `reason` (max 100 characters) and `notes`. And no endpoint exposes an average cost, so the `unitCost` reported by `cw_get_inventory_on_hand` is the catalog item's own `cost` field, which is the standing cost rather than the weighted average cost ConnectWise values the stock at.
 

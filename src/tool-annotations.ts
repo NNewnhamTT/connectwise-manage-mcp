@@ -108,13 +108,9 @@ const TABLE: ReadonlyArray<readonly [string, AnnotationClass, string]> = [
   ["cw_test_connection", "read", "Test ConnectWise connection"],
 
   // Additive writes
-  ["cw_add_adjustment_detail", "additive", "Add inventory adjustment detail"],
   ["cw_add_project_ticket_note", "additive", "Add project ticket note"],
   ["cw_add_ticket_note", "additive", "Add ticket note"],
   ["cw_create_activity", "additive", "Create activity"],
-  ["cw_create_adjustment", "additive", "Create inventory adjustment"],
-  ["cw_create_agreement_addition", "additive", "Create agreement addition"],
-  ["cw_create_catalog_item", "additive", "Create catalog item"],
   ["cw_create_company", "additive", "Create company"],
   ["cw_create_contact", "additive", "Create contact"],
   ["cw_create_opportunity", "additive", "Create opportunity"],
@@ -126,15 +122,11 @@ const TABLE: ReadonlyArray<readonly [string, AnnotationClass, string]> = [
   ["cw_upload_document", "additive", "Upload document"],
 
   // Overwriting or removing writes
-  ["cw_close_adjustment", "modify", "Close inventory adjustment"],
   ["cw_delete_time_entry", "modify", "Delete time entry"],
   ["cw_update_activity", "modify", "Update activity"],
-  ["cw_update_agreement_addition", "modify", "Update agreement addition"],
-  ["cw_update_catalog_item", "modify", "Update catalog item"],
   ["cw_update_company", "modify", "Update company"],
   ["cw_update_contact", "modify", "Update contact"],
   ["cw_update_contact_types", "modify", "Update contact types"],
-  ["cw_update_invoice", "modify", "Update invoice"],
   ["cw_update_opportunity", "modify", "Update opportunity"],
   ["cw_update_project", "modify", "Update project"],
   ["cw_update_project_ticket", "modify", "Update project ticket"],
