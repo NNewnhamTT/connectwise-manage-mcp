@@ -29,6 +29,7 @@ import { registerContactTools } from "./tools/contacts.js";
 import { registerProjectTools } from "./tools/projects.js";
 import { registerTimeEntryTools } from "./tools/time-entries.js";
 import { registerScheduleTools } from "./tools/schedule.js";
+import { registerNudgeTools } from "./tools/nudge.js";
 import { registerMemberTools } from "./tools/members.js";
 import { registerConfigurationTools } from "./tools/configurations.js";
 import { registerServiceTools } from "./tools/service.js";
@@ -225,6 +226,7 @@ export function createMcpServer(
   registerProjectTools(server, client);
   registerTimeEntryTools(server, client);
   registerScheduleTools(server, client);
+  registerNudgeTools(server, client);
   registerMemberTools(server, client);
   registerConfigurationTools(server, client);
   registerServiceTools(server, client);

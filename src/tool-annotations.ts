@@ -123,6 +123,7 @@ const TABLE: ReadonlyArray<readonly [string, AnnotationClass, string]> = [
 
   // Overwriting or removing writes
   ["cw_delete_time_entry", "modify", "Delete time entry"],
+  ["cw_nudge_ticket", "modify", "Nudge ticket resources"],
   ["cw_update_activity", "modify", "Update activity"],
   ["cw_update_company", "modify", "Update company"],
   ["cw_update_contact", "modify", "Update contact"],
