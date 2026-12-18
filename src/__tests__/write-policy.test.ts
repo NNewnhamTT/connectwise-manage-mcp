@@ -266,6 +266,7 @@ describe("loading the policy file", () => {
               "cw_create_project",
               "cw_create_project_ticket",
               "cw_create_ticket",
+              "cw_nudge_ticket",
               "cw_update_project",
               "cw_update_project_ticket",
               "cw_update_project_ticket_configurations",
