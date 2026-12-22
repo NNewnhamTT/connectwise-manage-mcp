@@ -24,6 +24,7 @@ import { withToolAnnotations } from "./tool-annotations.js";
 import { loadCredentialSource } from "./guard/credentials.js";
 import { ANONYMOUS, type Identity } from "./guard/identity.js";
 import { registerTicketTools } from "./tools/tickets.js";
+import { registerTicketCategorizeTools } from "./tools/ticket-categorize.js";
 import { registerCompanyTools } from "./tools/companies.js";
 import { registerContactTools } from "./tools/contacts.js";
 import { registerProjectTools } from "./tools/projects.js";
@@ -221,6 +222,7 @@ export function createMcpServer(
   }
 
   registerTicketTools(server, client);
+  registerTicketCategorizeTools(server, client);
   registerCompanyTools(server, client);
   registerContactTools(server, client);
   registerProjectTools(server, client);

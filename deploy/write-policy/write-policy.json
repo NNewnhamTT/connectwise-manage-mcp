@@ -55,6 +55,7 @@
     },
     "cw_update_project_ticket_configurations": {},
     "cw_nudge_ticket": {},
+    "cw_categorize_ticket": {},
     "cw_create_project": {
       "allowValues": {
         "boardId": [20, 62, 65]
