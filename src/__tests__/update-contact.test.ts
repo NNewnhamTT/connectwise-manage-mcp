@@ -115,7 +115,7 @@ describe("cw_update_contact", () => {
         "cw_get_inventory_on_hand",
       ]),
     );
-    expect(names).toHaveLength(96);
+    expect(names).toHaveLength(100);
   });
 
   it("patches name, title, site, inactive flag, communication items, and custom fields", async () => {

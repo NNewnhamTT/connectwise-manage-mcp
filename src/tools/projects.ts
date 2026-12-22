@@ -3,6 +3,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { CwManageClient, hasApiStatus } from "../api-client.js";
 import { buildTicketNoteBody, mapCreatedNoteResponse } from "./note-payload.js";
 import { fieldsSchema } from "./fields-param.js";
+import { compactPatchResult } from "./compact-patch.js";
 
 export function registerProjectTools(server: McpServer, client: CwManageClient) {
   server.tool(
@@ -264,7 +265,7 @@ export function registerProjectTools(server: McpServer, client: CwManageClient) 
 
   server.tool(
     "cw_update_project_ticket",
-    "Update an existing project ticket using JSON Patch operations (PATCH /project/tickets/{id}). UNVERIFIED against a live instance.",
+    "Update an existing project ticket using JSON Patch operations (PATCH /project/tickets/{id}). Returns only the fields you patched ({ id, updated }), not the whole ticket. UNVERIFIED against a live instance.",
     {
       id: z.number().int().positive().describe("Project ticket ID"),
       operations: z
@@ -280,7 +281,7 @@ export function registerProjectTools(server: McpServer, client: CwManageClient) 
     },
     async ({ id, operations }) => {
       const result = await client.patch(`/project/tickets/${id}`, operations);
-      return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+      return { content: [{ type: "text", text: JSON.stringify(compactPatchResult(id, result, operations), null, 2) }] };
     },
   );
 

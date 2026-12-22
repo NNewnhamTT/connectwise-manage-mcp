@@ -4,6 +4,7 @@ import { CwManageClient, hasApiStatus } from "../api-client.js";
 import { buildTicketCard, TICKET_CARD_META } from "../card.builder.js";
 import { buildTicketNoteBody, mapCreatedNoteResponse } from "./note-payload.js";
 import { fieldsSchema } from "./fields-param.js";
+import { compactPatchResult } from "./compact-patch.js";
 
 export function registerTicketTools(server: McpServer, client: CwManageClient) {
   server.tool(
@@ -194,7 +195,7 @@ export function registerTicketTools(server: McpServer, client: CwManageClient) {
 
   server.tool(
     "cw_update_ticket",
-    "Update an existing service ticket using JSON Patch operations.",
+    "Update an existing service ticket using JSON Patch operations. Returns only the fields you patched ({ id, updated }), not the whole ticket; call cw_get_ticket to read the rest. To set type, subType or item, prefer cw_categorize_ticket: it takes names or ids and checks them against the ticket's board. Paths use the id form for linked records, e.g. 'status/id', 'priority/id'.",
     {
       id: z.number().describe("Ticket ID"),
       operations: z
@@ -209,7 +210,7 @@ export function registerTicketTools(server: McpServer, client: CwManageClient) {
     },
     async ({ id, operations }) => {
       const result = await client.patch(`/service/tickets/${id}`, operations);
-      return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+      return { content: [{ type: "text", text: JSON.stringify(compactPatchResult(id, result, operations), null, 2) }] };
     },
   );
 

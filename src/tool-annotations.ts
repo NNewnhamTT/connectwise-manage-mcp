@@ -73,6 +73,9 @@ const TABLE: ReadonlyArray<readonly [string, AnnotationClass, string]> = [
   ["cw_get_ticket_notes_count", "read", "Count ticket notes"],
   ["cw_get_time_entry", "read", "Get time entry"],
   ["cw_list_adjustment_types", "read", "List adjustment types"],
+  ["cw_list_board_items", "read", "List board ticket items"],
+  ["cw_list_board_subtypes", "read", "List board ticket subTypes"],
+  ["cw_list_board_types", "read", "List board ticket types"],
   ["cw_list_boards", "read", "List service boards"],
   ["cw_list_catalog_categories", "read", "List catalog categories"],
   ["cw_list_catalog_subcategories", "read", "List catalog subcategories"],
@@ -122,6 +125,7 @@ const TABLE: ReadonlyArray<readonly [string, AnnotationClass, string]> = [
   ["cw_upload_document", "additive", "Upload document"],
 
   // Overwriting or removing writes
+  ["cw_categorize_ticket", "modify", "Categorize ticket (type, subType, item)"],
   ["cw_delete_time_entry", "modify", "Delete time entry"],
   ["cw_nudge_ticket", "modify", "Nudge ticket resources"],
   ["cw_update_activity", "modify", "Update activity"],

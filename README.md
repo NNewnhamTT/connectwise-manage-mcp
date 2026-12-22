@@ -178,7 +178,8 @@ needed.
 - `cw_get_ticket_configurations` — List configuration references associated with a service ticket (paged)
 - `cw_update_ticket_configurations` — Add/remove ticket configuration associations in an ordered batch, reporting every outcome
 - `cw_create_ticket` — Create a new service ticket. Optional `parentTicketId` (the same field `cw_get_ticket` returns) creates the ticket as a child of that parent.
-- `cw_update_ticket` — Update a ticket (JSON Patch)
+- `cw_update_ticket` — Update a ticket (JSON Patch). Returns only the patched fields (`{ id, updated }`), not the whole ticket
+- `cw_categorize_ticket` — Set a ticket's type, subType and item in one call. Takes names or ids, checks each against the ticket's own board, sends one PATCH, and returns a short before/after. `dryRun: true` writes nothing. Under a write policy it must be listed in the policy file
 - `cw_get_ticket_notes` — Get all notes on a ticket (including child ticket notes)
 - `cw_add_ticket_note` — Add a note to a ticket (discussion, internal, or resolution). **Nothing is emailed unless `processNotifications` is true.** `emailContactFlag`, `emailResourceFlag`, `emailCcFlag`, and `emailCc` are not ServiceNote fields and are not sent (posting them is a ConnectWise 400). A true flag only turns on `processNotifications`. Recipients come from the ticket `automaticEmailContactFlag`, `automaticEmailResourceFlag`, `automaticEmailCcFlag`, and `automaticEmailCc`. Optional `memberId` is sent as `member.id` and sets the author; omit it and Manage attributes the note to the API member. The create response reports `internalFlag` / `externalFlag` from the note type that was stored, so an internal note is not also reported as external.
 - `cw_nudge_ticket` — Ask a ticket's resources for a status update. Posts one internal-only note (`internalAnalysisFlag` true, `processNotifications` false) carrying the request, then sets `notifyResource=true` on each chosen member's existing Service schedule entry so ConnectWise emails them. Target `memberId` (must already be a resource) or `allResources: true`. Never creates schedule entries, never touches the ticket's `automaticEmail*` settings, never emails the contact or CC. Refuses closed tickets and members nudged on the same ticket in the last 60 minutes (read back from a marker line in the note). `dryRun: true` writes nothing. Under a write policy it must be listed in the policy file.
@@ -243,6 +244,7 @@ The deployed write policy is default-deny: the new write tools (`cw_update_proje
 
 ### Service Reference Data
 - `cw_list_boards` — List service boards
+- `cw_list_board_types`, `cw_list_board_subtypes`, `cw_list_board_items` — List a board's ticket types, subTypes and items (`id`, `name`, `inactiveFlag` by default; optional `conditions`, `fields`)
 - `cw_list_priorities` — List ticket priorities
 - `cw_list_statuses` — List statuses for a board
 

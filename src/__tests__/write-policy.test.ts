@@ -263,6 +263,7 @@ describe("loading the policy file", () => {
           ? [
               "cw_add_project_ticket_note",
               "cw_add_ticket_note",
+              "cw_categorize_ticket",
               "cw_create_project",
               "cw_create_project_ticket",
               "cw_create_ticket",
@@ -291,6 +292,10 @@ describe("loading the policy file", () => {
       allowed: true,
     });
     expect(checkWrite(site, "cw_create_ticket", { summary: "x", boardId: 40, statusId: 674, itemId: 12 }, "alice")).toMatchObject({
+      allowed: true,
+    });
+    // cw_categorize_ticket (added 2026-12-22): any arguments; it can only write type, subType, item.
+    expect(checkWrite(site, "cw_categorize_ticket", { id: 1, type: "Hardware", subType: "Printer", item: "Default" }, "alice")).toMatchObject({
       allowed: true,
     });
     expect(checkWrite(site, "cw_create_ticket", { summary: "x", boardId: 60, statusId: 1081 }, "alice")).toMatchObject({ allowed: false });
